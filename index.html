@@ -1,19 +1,23 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="SamhitaFusion - Integrated Healthcare Platform connecting Patients, Doctors, Researchers, and Hospitals">
+  <meta name="description"
+    content="SamhitaFusion - Integrated Healthcare Platform connecting Patients, Doctors, Researchers, and Hospitals">
   <title>SamhitaFusion - Healthcare Platform</title>
-  
+
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
-  
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@700;800&display=swap"
+    rel="stylesheet">
+
   <!-- Main Stylesheet -->
   <link rel="stylesheet" href="css/main.css">
-  
+
   <style>
     /* Hero Section */
     .hero {
@@ -24,7 +28,18 @@
       position: relative;
       overflow: hidden;
     }
-    
+
+    /* Particle Canvas */
+    #particleCanvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
     .hero::before {
       content: '';
       position: absolute;
@@ -36,7 +51,7 @@
       border-radius: 50%;
       animation: float 6s ease-in-out infinite;
     }
-    
+
     .hero::after {
       content: '';
       position: absolute;
@@ -48,17 +63,24 @@
       border-radius: 50%;
       animation: float 8s ease-in-out infinite reverse;
     }
-    
+
     @keyframes float {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-30px); }
+
+      0%,
+      100% {
+        transform: translateY(0px);
+      }
+
+      50% {
+        transform: translateY(-30px);
+      }
     }
-    
+
     .hero-content {
       position: relative;
-      z-index: 1;
+      z-index: 2;
     }
-    
+
     .hero-title {
       font-size: 3.5rem;
       font-weight: 800;
@@ -69,44 +91,45 @@
       background-clip: text;
       animation: slideInLeft 0.8s ease-out;
     }
-    
+
     .hero-subtitle {
       font-size: var(--text-xl);
       color: var(--gray-700);
       margin-bottom: var(--space-8);
       animation: slideInLeft 0.8s ease-out 0.2s both;
     }
-    
+
     .hero-buttons {
       display: flex;
       gap: var(--space-4);
       flex-wrap: wrap;
       animation: slideInLeft 0.8s ease-out 0.4s both;
     }
-    
+
     @keyframes slideInLeft {
       from {
         opacity: 0;
         transform: translateX(-30px);
       }
+
       to {
         opacity: 1;
         transform: translateX(0);
       }
     }
-    
+
     /* Features Section */
     .features {
       padding: var(--space-16) 0;
     }
-    
+
     .section-title {
       text-align: center;
       font-size: var(--text-4xl);
       margin-bottom: var(--space-12);
       color: var(--dark);
     }
-    
+
     .feature-card {
       text-align: center;
       padding: var(--space-8);
@@ -116,13 +139,13 @@
       transition: all var(--transition-base);
       border: 2px solid transparent;
     }
-    
+
     .feature-card:hover {
       transform: translateY(-8px);
       box-shadow: var(--shadow-xl);
       border-color: var(--primary-blue);
     }
-    
+
     .feature-icon {
       width: 80px;
       height: 80px;
@@ -135,28 +158,28 @@
       font-size: var(--text-4xl);
       color: var(--white);
     }
-    
+
     .feature-card:nth-child(even) .feature-icon {
       background: linear-gradient(135deg, var(--primary-red), var(--accent-red));
     }
-    
+
     .feature-title {
       font-size: var(--text-xl);
       margin-bottom: var(--space-3);
       color: var(--dark);
     }
-    
+
     .feature-description {
       color: var(--gray-600);
       line-height: 1.7;
     }
-    
+
     /* Roles Section */
     .roles {
       padding: var(--space-16) 0;
       background: var(--light);
     }
-    
+
     .role-card {
       background: var(--white);
       border-radius: var(--radius-2xl);
@@ -164,19 +187,19 @@
       box-shadow: var(--shadow-lg);
       transition: all var(--transition-base);
     }
-    
+
     .role-card:hover {
       transform: scale(1.02);
       box-shadow: var(--shadow-2xl);
     }
-    
+
     .role-header {
       display: flex;
       align-items: center;
       gap: var(--space-4);
       margin-bottom: var(--space-6);
     }
-    
+
     .role-icon {
       width: 60px;
       height: 60px;
@@ -188,17 +211,17 @@
       font-size: var(--text-3xl);
       color: var(--white);
     }
-    
+
     .role-title {
       font-size: var(--text-2xl);
       color: var(--dark);
       margin: 0;
     }
-    
+
     .role-features {
       list-style: none;
     }
-    
+
     .role-features li {
       padding: var(--space-2) 0;
       color: var(--gray-700);
@@ -206,14 +229,14 @@
       align-items: start;
       gap: var(--space-2);
     }
-    
+
     .role-features li::before {
       content: '✓';
       color: var(--success);
       font-weight: bold;
       font-size: var(--text-lg);
     }
-    
+
     /* CTA Section */
     .cta {
       padding: var(--space-16) 0;
@@ -221,19 +244,19 @@
       background: linear-gradient(135deg, var(--dark) 0%, var(--dark-secondary) 100%);
       color: var(--white);
     }
-    
+
     .cta-title {
       color: var(--white);
       font-size: var(--text-4xl);
       margin-bottom: var(--space-4);
     }
-    
+
     .cta-text {
       font-size: var(--text-xl);
       color: var(--light);
       margin-bottom: var(--space-8);
     }
-    
+
     /* Footer */
     .footer {
       background: var(--gray-900);
@@ -241,7 +264,7 @@
       padding: var(--space-8) 0;
       text-align: center;
     }
-    
+
     .footer-links {
       display: flex;
       justify-content: center;
@@ -249,32 +272,33 @@
       margin-bottom: var(--space-4);
       flex-wrap: wrap;
     }
-    
+
     .footer-link {
       color: var(--gray-300);
       transition: color var(--transition-fast);
     }
-    
+
     .footer-link:hover {
       color: var(--accent-blue);
     }
-    
+
     /* Responsive */
     @media (max-width: 768px) {
       .hero-title {
         font-size: 2.5rem;
       }
-      
+
       .hero-buttons {
         flex-direction: column;
       }
-      
+
       .hero-buttons .btn {
         width: 100%;
       }
     }
   </style>
 </head>
+
 <body>
   <!-- Navigation -->
   <nav class="navbar">
@@ -283,9 +307,9 @@
         <span>🏥</span>
         <span>SamhitaFusion</span>
       </a>
-      
+
       <button class="navbar-toggle" id="navToggle">☰</button>
-      
+
       <ul class="navbar-menu" id="navMenu">
         <li><a href="#features" class="navbar-link">Features</a></li>
         <li><a href="#roles" class="navbar-link">User Roles</a></li>
@@ -299,6 +323,7 @@
 
   <!-- Hero Section -->
   <section class="hero">
+    <canvas id="particleCanvas"></canvas>
     <div class="container">
       <div class="hero-content">
         <h1 class="hero-title">Integrated Healthcare for Everyone</h1>
@@ -326,7 +351,7 @@
             Generate instant QR codes for emergency medical information. Share securely with healthcare providers.
           </p>
         </div>
-        
+
         <div class="feature-card">
           <div class="feature-icon">🤖</div>
           <h3 class="feature-title">AI-Powered Insights</h3>
@@ -334,7 +359,7 @@
             Differential diagnosis assistance, treatment outcome analysis, and outbreak detection powered by AI.
           </p>
         </div>
-        
+
         <div class="feature-card">
           <div class="feature-icon">💬</div>
           <h3 class="feature-title">Telemedicine</h3>
@@ -342,7 +367,7 @@
             Built-in video consultations, secure messaging, and prescription sharing between patients and doctors.
           </p>
         </div>
-        
+
         <div class="feature-card">
           <div class="feature-icon">🌐</div>
           <h3 class="feature-title">Multi-Language Support</h3>
@@ -350,7 +375,7 @@
             Access the platform in your preferred language with voice-guided navigation and voice-to-text inputs.
           </p>
         </div>
-        
+
         <div class="feature-card">
           <div class="feature-icon">📊</div>
           <h3 class="feature-title">Research Analytics</h3>
@@ -358,7 +383,7 @@
             Advanced data filtering, cohort building, and comparative analytics for medical research.
           </p>
         </div>
-        
+
         <div class="feature-card">
           <div class="feature-icon">🔒</div>
           <h3 class="feature-title">Secure & Private</h3>
@@ -390,7 +415,7 @@
             <li>Direct messaging with healthcare providers</li>
           </ul>
         </div>
-        
+
         <!-- Doctor -->
         <div class="role-card">
           <div class="role-header">
@@ -406,7 +431,7 @@
             <li>Case sharing with colleagues</li>
           </ul>
         </div>
-        
+
         <!-- Researcher -->
         <div class="role-card">
           <div class="role-header">
@@ -422,7 +447,7 @@
             <li>Collaboration workspace</li>
           </ul>
         </div>
-        
+
         <!-- Hospital/Admin -->
         <div class="role-card">
           <div class="role-header">
@@ -472,11 +497,11 @@
     // Mobile navigation toggle
     const navToggle = document.getElementById('navToggle');
     const navMenu = document.getElementById('navMenu');
-    
+
     navToggle.addEventListener('click', () => {
       navMenu.classList.toggle('active');
     });
-    
+
     // Smooth scrolling for anchor links
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
       anchor.addEventListener('click', function (e) {
@@ -489,5 +514,9 @@
       });
     });
   </script>
+
+  <!-- Particle Effect -->
+  <script src="js/particles.js"></script>
 </body>
+
 </html>
