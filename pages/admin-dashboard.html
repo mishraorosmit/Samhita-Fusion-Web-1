@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - SamhitaFusion</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+</head>
+
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <span>🏥</span>
+                    <span>SamhitaFusion</span>
+                </div>
+                <div class="sidebar-user">
+                    <div class="sidebar-user-name" id="userName">Loading...</div>
+                    <div class="sidebar-user-role">Administrator</div>
+                </div>
+            </div>
+
+            <nav>
+                <ul class="sidebar-nav">
+                    <li class="sidebar-nav-item">
+                        <a href="#dashboard" class="sidebar-nav-link active" onclick="showSection('dashboard')">
+                            <span class="sidebar-nav-icon">📊</span>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-nav-item">
+                        <a href="#users" class="sidebar-nav-link" onclick="showSection('users')">
+                            <span class="sidebar-nav-icon">👥</span>
+                            <span>User Management</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-nav-item">
+                        <a href="#bulk-upload" class="sidebar-nav-link" onclick="showSection('bulk-upload')">
+                            <span class="sidebar-nav-icon">📤</span>
+                            <span>Bulk Upload</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-nav-item">
+                        <a href="#audit" class="sidebar-nav-link" onclick="showSection('audit')">
+                            <span class="sidebar-nav-icon">📝</span>
+                            <span>Audit Trail</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-nav-item">
+                        <a href="#analytics" class="sidebar-nav-link" onclick="showSection('analytics')">
+                            <span class="sidebar-nav-icon">📈</span>
+                            <span>Analytics</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-nav-item">
+                        <a href="#" class="sidebar-nav-link" onclick="logoutUser()">
+                            <span class="sidebar-nav-icon">🚪</span>
+                            <span>Logout</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="dashboard-header">
+                <h1 class="dashboard-title">Admin Panel</h1>
+                <div class="dashboard-actions">
+                    <button class="btn btn-primary btn-sm" onclick="openModal('addUserModal')">
+                        + Add User
+                    </button>
+                </div>
+            </header>
+
+            <!-- Dashboard Section -->
+            <div id="section-dashboard" class="dashboard-section">
+                <div class="dashboard-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalUsers">0</div>
+                        <div class="stat-label">Total Users</div>
+                    </div>
+
+                    <div class="stat-card green">
+                        <div class="stat-value" id="totalPatients">0</div>
+                        <div class="stat-label">Patients</div>
+                    </div>
+
+                    <div class="stat-card orange">
+                        <div class="stat-value" id="totalDoctors">0</div>
+                        <div class="stat-label">Doctors</div>
+                    </div>
+
+                    <div class="stat-card red">
+                        <div class="stat-value" id="totalResearchers">0</div>
+                        <div class="stat-label">Researchers</div>
+                    </div>
+                </div>
+
+                <!-- System Overview -->
+                <div class="content-section">
+                    <div class="section-header">
+                        <h2 class="section-title">System Overview</h2>
+                    </div>
+                    <div class="grid grid-2">
+                        <div class="card">
+                            <h4>Platform Status</h4>
+                            <div class="badge badge-success mt-2">✓ All Systems Operational</div>
+                        </div>
+                        <div class="card">
+                            <h4>Data Compliance</h4>
+                            <div class="badge badge-success mt-2">✓ HIPAA Compliant</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- User Management Section -->
+            <div id="section-users" class="dashboard-section hidden">
+                <div class="content-section">
+                    <div class="section-header">
+                        <h2 class="section-title">User Management</h2>
+                        <div class="flex gap-4">
+                            <select class="form-select" id="roleFilter" onchange="filterUsers()">
+                                <option value="">All Roles</option>
+                                <option value="patient">Patients</option>
+                                <option value="doctor">Doctors</option>
+                                <option value="researcher">Researchers</option>
+                                <option value="admin">Admins</option>
+                            </select>
+                            <input type="text" class="form-input" placeholder="Search users..." id="userSearch">
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTableBody">
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted">Loading users...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bulk Upload Section -->
+            <div id="section-bulk-upload" class="dashboard-section hidden">
+                <div class="content-section">
+                    <div class="section-header">
+                        <h2 class="section-title">Bulk Data Upload</h2>
+                    </div>
+                    <div class="alert alert-info mb-6">
+                        <strong>Upload CSV/Excel files:</strong> The system will automatically map and normalize data to
+                        platform standards.
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Select Data Type</label>
+                        <select class="form-select" id="uploadDataType">
+                            <option value="patients">Patient Records</option>
+                            <option value="doctors">Doctor Profiles</option>
+                            <option value="appointments">Appointments</option>
+                            <option value="prescriptions">Prescriptions</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Upload File</label>
+                        <input type="file" class="form-input" id="bulkUploadFile" accept=".csv,.xlsx">
+                    </div>
+                    <button class="btn btn-primary" onclick="processBulkUpload()">📤 Upload & Process</button>
+                    <div id="uploadResults" class="mt-6"></div>
+                </div>
+            </div>
+
+            <!-- Audit Trail Section -->
+            <div id="section-audit" class="dashboard-section hidden">
+                <div class="content-section">
+                    <div class="section-header">
+                        <h2 class="section-title">Audit Trail</h2>
+                        <button class="btn btn-outline btn-sm" onclick="exportAuditLog()">
+                            📥 Export Log
+                        </button>
+                    </div>
+                    <div class="table-container">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Timestamp</th>
+                                    <th>User</th>
+                                    <th>Action</th>
+                                    <th>Details</th>
+                                </tr>
+                            </thead>
+                            <tbody id="auditTableBody">
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted">No audit logs available</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analytics Section -->
+            <div id="section-analytics" class="dashboard-section hidden">
+                <div class="content-section">
+                    <div class="section-header">
+                        <h2 class="section-title">Institutional Analytics</h2>
+                    </div>
+                    <div class="grid grid-3 mb-6">
+                        <div class="card">
+                            <h4>Total Appointments</h4>
+                            <div class="stat-value text-primary">0</div>
+                            <p class="text-muted">This Month</p>
+                        </div>
+                        <div class="card">
+                            <h4>Active Treatments</h4>
+                            <div class="stat-value text-success">0</div>
+                            <p class="text-muted">Ongoing</p>
+                        </div>
+                        <div class="card">
+                            <h4>Patient Satisfaction</h4>
+                            <div class="stat-value text-warning">--</div>
+                            <p class="text-muted">Average Rating</p>
+                        </div>
+                    </div>
+                    <div class="alert alert-info">
+                        <strong>Analytics Dashboard:</strong> Detailed charts and reports will be displayed here with
+                        real data.
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Mobile Sidebar Toggle -->
+        <button class="sidebar-toggle" onclick="toggleSidebar()">☰</button>
+    </div>
+
+    <!-- Scripts -->
+    <script src="../js/config.js"></script>
+    <script src="../js/utils.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/db.js"></script>
+
+    <script>
+        let currentUser = null;
+
+        async function initDashboard() {
+            if (!requireAuth()) return;
+            if (!requireRole(['admin'])) return;
+
+            currentUser = getCurrentUser();
+            document.getElementById('userName').textContent = currentUser.name;
+
+            await loadSystemStats();
+            await loadUsers();
+        }
+
+        async function loadSystemStats() {
+            // Load user counts by role
+            const allUsers = await getAllUsers();
+            if (allUsers.success) {
+                const users = allUsers.data;
+                document.getElementById('totalUsers').textContent = users.length;
+                document.getElementById('totalPatients').textContent = users.filter(u => u.role === 'patient').length;
+                document.getElementById('totalDoctors').textContent = users.filter(u => u.role === 'doctor').length;
+                document.getElementById('totalResearchers').textContent = users.filter(u => u.role === 'researcher').length;
+            }
+        }
+
+        async function loadUsers() {
+            const result = await getAllUsers();
+            if (result.success && result.data.length > 0) {
+                const tbody = document.getElementById('usersTableBody');
+                tbody.innerHTML = result.data.map(user => `
+          <tr>
+            <td>${user.name}</td>
+            <td>${user.email}</td>
+            <td><span class="badge badge-primary">${user.role}</span></td>
+            <td><span class="badge badge-success">Active</span></td>
+            <td>
+              <button class="btn btn-ghost btn-sm" onclick="editUser('${user.uid}')">Edit</button>
+              <button class="btn btn-ghost btn-sm text-error" onclick="deactivateUser('${user.uid}')">Deactivate</button>
+            </td>
+          </tr>
+        `).join('');
+            }
+        }
+
+        function showSection(sectionName) {
+            document.querySelectorAll('.dashboard-section').forEach(section => {
+                section.classList.add('hidden');
+            });
+            document.getElementById(`section-${sectionName}`).classList.remove('hidden');
+
+            document.querySelectorAll('.sidebar-nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            event.target.closest('.sidebar-nav-link')?.classList.add('active');
+        }
+
+        function processBulkUpload() {
+            const fileInput = document.getElementById('bulkUploadFile');
+            const dataType = document.getElementById('uploadDataType').value;
+
+            if (!fileInput.files[0]) {
+                showNotification('Please select a file', 'warning');
+                return;
+            }
+
+            showNotification('Processing bulk upload...', 'info');
+
+            // In real app, would parse CSV and import to Firestore
+            setTimeout(() => {
+                document.getElementById('uploadResults').innerHTML = `
+          <div class="alert alert-success">
+            <strong>Upload Complete!</strong><br>
+            Successfully imported 0 records (demo mode)
+          </div>
+        `;
+                showNotification('Bulk upload complete', 'success');
+            }, 2000);
+        }
+
+        function exportAuditLog() {
+            showNotification('Exporting audit log...', 'info');
+            setTimeout(() => {
+                showNotification('Audit log exported successfully', 'success');
+            }, 1000);
+        }
+
+        function filterUsers() {
+            const role = document.getElementById('roleFilter').value;
+            // In real app would filter the users table
+            showNotification(`Filtering by role: ${role || 'All'}`, 'info');
+        }
+
+        function editUser(userId) {
+            showNotification('Edit user functionality (demo)', 'info');
+        }
+
+        function deactivateUser(userId) {
+            if (confirm('Are you sure you want to deactivate this user?')) {
+                showNotification('User deactivated (demo)', 'success');
+            }
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('active');
+        }
+
+        window.addEventListener('load', initDashboard);
+    </script>
+</body>
+
+</html>

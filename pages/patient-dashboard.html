@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Dashboard - SamhitaFusion</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
+
+    <!-- QR Code Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <span>🏥</span>
+                    <span>SamhitaFusion</span>
+                </div>
+                <div class="sidebar-user">
+                    <div class="sidebar-user-name" id="userName">Loading...</div>
+                    <div class="sidebar-user-role">Patient</div>
+                </div>
+            </div>
+
+            <nav>
+                <ul class="sidebar-nav">
+                    <li class="sidebar-nav-item">
+                        <a href="#dashboard" class="sidebar-nav-link active" onclick="showSection('dashboard')">
+                            <span class="sidebar-nav-icon">📊</span>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-nav-item">
+                        <a href="#records" class="sidebar-nav-link" onclick="showSection('records')">
+                            <span class="sidebar-nav-icon">📋</span>
+                            <span>Health Records</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-nav-item">
+                        <a href="#appointments" class="sidebar-nav-link" onclick="showSection('appointments')">
+                            <span class="sidebar-nav-icon">📅</span>
+                            <span>Appointments</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-nav-item">
+                        <a href="#documents" class="sidebar-nav-link" onclick="showSection('documents')">
+                            <span class="sidebar-nav-icon">📁</span>
+                            <span>Documents</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-nav-item">
+                        <a href="#qr-profile" class="sidebar-nav-link" onclick="showSection('qr-profile')">
+                            <span class="sidebar-nav-icon">📱</span>
+                            <span>QR Profile</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-nav-item">
+                        <a href="#chat" class="sidebar-nav-link" onclick="showSection('chat')">
+                            <span class="sidebar-nav-icon">💬</span>
+                            <span>Messages</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-nav-item">
+                        <a href="#settings" class="sidebar-nav-link" onclick="showSection('settings')">
+                            <span class="sidebar-nav-icon">⚙️</span>
+                            <span>Settings</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-nav-item">
+                        <a href="#" class="sidebar-nav-link" onclick="logoutUser()">
+                            <span class="sidebar-nav-icon">🚪</span>
+                            <span>Logout</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="dashboard-header">
+                <h1 class="dashboard-title">Welcome, <span id="headerUserName">Patient</span>!</h1>
+                <div class="dashboard-actions">
+                    <select class="language-selector" id="languageSelector" onchange="handleLanguageChange()">
+                        <option value="en">English</option>
+                        <option value="hi">हिंदी</option>
+                    </select>
+                    <button class="btn btn-primary btn-sm" onclick="showSection('qr-profile')">
+                        📱 My QR Code
+                    </button>
+                </div>
+            </header>
+
+            <!-- Dashboard Section -->
+            <div id="section-dashboard" class="dashboard-section">
+                <div class="dashboard-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="appointmentCount">0</div>
+                        <div class="stat-label">Upcoming Appointments</div>
+                    </div>
+
+                    <div class="stat-card green">
+                        <div class="stat-value" id="recordCount">0</div>
+                        <div class="stat-label">Health Records</div>
+                    </div>
+
+                    <div class="stat-card orange">
+                        <div class="stat-value" id="reminderCount">0</div>
+                        <div class="stat-label">Active Reminders</div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="content-section">
+                    <div class="section-header">
+                        <h2 class="section-title">Recent Activity</h2>
+                        <button class="btn btn-outline btn-sm" onclick="showSection('records')">View All</button>
+                    </div>
+                    <div class="timeline" id="recentActivity">
+                        <div class="empty-state">
+                            <div class="empty-state-icon">📋</div>
+                            <div class="empty-state-text">No recent activity</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="content-section">
+                    <div class="section-header">
+                        <h2 class="section-title">Quick Actions</h2>
+                    </div>
+                    <div class="grid grid-3">
+                        <button class="btn btn-primary" onclick="openModal('bookAppointmentModal')">
+                            📅 Book Appointment
+                        </button>
+                        <button class="btn btn-secondary" onclick="openModal('uploadDocumentModal')">
+                            📁 Upload Document
+                        </button>
+                        <button class="btn btn-outline" onclick="showSection('chat')">
+                            💬 Message Doctor
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Health Records Section -->
+            <div id="section-records" class="dashboard-section hidden">
+                <div class="content-section">
+                    <div class="section-header">
+                        <h2 class="section-title">Health Records</h2>
+                        <button class="btn btn-primary btn-sm" onclick="openModal('addRecordModal')">
+                            + Add Record
+                        </button>
+                    </div>
+                    <div id="healthRecordsList">
+                        <div class="empty-state">
+                            <div class="empty-state-icon">🏥</div>
+                            <div class="empty-state-text">No health records yet</div>
+                            <button class="btn btn-primary mt-4" onclick="openModal('addRecordModal')">Add Your First
+                                Record</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Appointments Section -->
+            <div id="section-appointments" class="dashboard-section hidden">
+                <div class="content-section">
+                    <div class="section-header">
+                        <h2 class="section-title">Appointments</h2>
+                        <button class="btn btn-primary btn-sm" onclick="openModal('bookAppointmentModal')">
+                            + Book Appointment
+                        </button>
+                    </div>
+                    <div id="appointmentsList">
+                        <div class="empty-state">
+                            <div class="empty-state-icon">📅</div>
+                            <div class="empty-state-text">No appointments scheduled</div>
+                            <button class="btn btn-primary mt-4" onclick="openModal('bookAppointmentModal')">Book Your
+                                First Appointment</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Documents Section -->
+            <div id="section-documents" class="dashboard-section hidden">
+                <div class="content-section">
+                    <div class="section-header">
+                        <h2 class="section-title">Medical Documents</h2>
+                        <button class="btn btn-primary btn-sm" onclick="openModal('uploadDocumentModal')">
+                            + Upload Document
+                        </button>
+                    </div>
+                    <div id="documentsList">
+                        <div class="empty-state">
+                            <div class="empty-state-icon">📁</div>
+                            <div class="empty-state-text">No documents uploaded</div>
+                            <button class="btn btn-primary mt-4" onclick="openModal('uploadDocumentModal')">Upload Your
+                                First Document</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- QR Profile Section -->
+            <div id="section-qr-profile" class="dashboard-section hidden">
+                <div class="content-section">
+                    <div class="section-header">
+                        <h2 class="section-title">Emergency QR Profile</h2>
+                        <button class="btn btn-primary btn-sm" onclick="generateQR()">
+                            🔄 Regenerate QR
+                        </button>
+                    </div>
+                    <div class="qr-display" id="qrDisplay">
+                        <p class="text-muted mb-4">Generate your emergency QR code to share critical health information
+                            quickly</p>
+                        <button class="btn btn-primary btn-lg" onclick="generateQR()">Generate QR Code</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat Section -->
+            <div id="section-chat" class="dashboard-section hidden">
+                <div class="content-section">
+                    <div class="section-header">
+                        <h2 class="section-title">Messages</h2>
+                    </div>
+                    <div class="chat-container">
+                        <div class="chat-messages" id="chatMessages">
+                            <div class="empty-state">
+                                <div class="empty-state-icon">💬</div>
+                                <div class="empty-state-text">No messages yet</div>
+                            </div>
+                        </div>
+                        <div class="chat-input-container">
+                            <input type="text" class="form-input chat-input" id="chatInput"
+                                placeholder="Type your message...">
+                            <button class="voice-btn" onclick="startVoiceInput(handleVoiceMessage)">🎤</button>
+                            <button class="btn btn-primary" onclick="sendChatMessage()">Send</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Section -->
+            <div id="section-settings" class="dashboard-section hidden">
+                <div class="content-section">
+                    <div class="section-header">
+                        <h2 class="section-title">Settings</h2>
+                    </div>
+                    <form id="settingsForm">
+                        <div class="form-group">
+                            <label class="form-label">Emergency Contact</label>
+                            <input type="text" class="form-input" id="emergencyName" placeholder="Contact Name">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Emergency Phone</label>
+                            <input type="tel" class="form-input" id="emergencyPhone" placeholder="+91 98765 43210">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Blood Type</label>
+                            <select class="form-select" id="bloodType">
+                                <option value="">Select blood type</option>
+                                <option value="A+">A+</option>
+                                <option value="A-">A-</option>
+                                <option value="B+">B+</option>
+                                <option value="B-">B-</option>
+                                <option value="AB+">AB+</option>
+                                <option value="AB-">AB-</option>
+                                <option value="O+">O+</option>
+                                <option value="O-">O-</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Allergies (comma-separated)</label>
+                            <input type="text" class="form-input" id="allergies"
+                                placeholder="e.g., Penicillin, Peanuts">
+                        </div>
+                        <button type="submit" class="btn btn-primary">Save Settings</button>
+                    </form>
+                </div>
+            </div>
+        </main>
+
+        <!-- Mobile Sidebar Toggle -->
+        <button class="sidebar-toggle" onclick="toggleSidebar()">☰</button>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal-backdrop" id="bookAppointmentModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Book Appointment</h3>
+                <button class="modal-close" onclick="closeModal('bookAppointmentModal')">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="appointmentForm">
+                    <div class="form-group">
+                        <label class="form-label">Doctor</label>
+                        <select class="form-select" id="doctorSelect" required>
+                            <option value="">Select a doctor</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Date</label>
+                        <input type="date" class="form-input" id="appointmentDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Time</label>
+                        <input type="time" class="form-input" id="appointmentTime" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Reason</label>
+                        <textarea class="form-textarea" id="appointmentReason"
+                            placeholder="Describe your symptoms or reason for visit"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Book Appointment</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="../js/config.js"></script>
+    <script src="../js/utils.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/db.js"></script>
+    <script src="../js/qr-generator.js"></script>
+    <script src="../js/ai-features.js"></script>
+
+    <script>
+        let currentUser = null;
+        let patientData = null;
+
+        // Initialize dashboard
+        async function initDashboard() {
+            // Check authentication
+            if (!requireAuth()) return;
+            if (!requireRole(['patient'])) return;
+
+            currentUser = getCurrentUser();
+            document.getElementById('userName').textContent = currentUser.name;
+            document.getElementById('headerUserName').textContent = currentUser.name;
+
+            // Load patient data
+            await loadPatientData();
+        }
+
+        async function loadPatientData() {
+            showLoading('recentActivity');
+
+            const result = await getPatientData(currentUser.uid);
+            if (result.success) {
+                patientData = result.data;
+                updateDashboardStats();
+                loadRecentActivity();
+            }
+        }
+
+        function updateDashboardStats() {
+            document.getElementById('appointmentCount').textContent = patientData.appointments?.length || 0;
+            document.getElementById('recordCount').textContent = patientData.healthRecords?.length || 0;
+            document.getElementById('reminderCount').textContent = patientData.reminders?.length || 0;
+        }
+
+        function loadRecentActivity() {
+            const container = document.getElementById('recentActivity');
+            const records = patientData.healthRecords || [];
+
+            if (records.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📋</div><div class="empty-state-text">No recent activity</div></div>';
+                return;
+            }
+
+            container.innerHTML = records.slice(0, 5).map(record => `
+        <div class="timeline-item">
+          <div class="timeline-date">${formatDate(record.date)}</div>
+          <div class="timeline-content">
+            <strong>${record.title || 'Health Record'}</strong>
+            <p class="text-muted mt-2">${record.description || ''}</p>
+          </div>
+        </div>
+      `).join('');
+        }
+
+        // Section navigation
+        function showSection(sectionName) {
+            document.querySelectorAll('.dashboard-section').forEach(section => {
+                section.classList.add('hidden');
+            });
+            document.getElementById(`section-${sectionName}`).classList.remove('hidden');
+
+            document.querySelectorAll('.sidebar-nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            event.target.closest('.sidebar-nav-link')?.classList.add('active');
+        }
+
+        // QR Code generation
+        async function generateQR() {
+            const qrData = {
+                name: currentUser.name,
+                bloodType: patientData.bloodType || 'Unknown',
+                allergies: patientData.allergies || [],
+                emergencyContact: patientData.emergencyContact || {},
+                chronicConditions: patientData.chronicConditions || []
+            };
+
+            const result = await generatePatientQR(qrData);
+            if (result.success) {
+                document.getElementById('qrDisplay').innerHTML = `
+          <img src="${result.dataURL}" alt="QR Code">
+          <p class="mt-4 text-muted">Scan this code for emergency medical information</p>
+          <button class="btn btn-primary mt-4" onclick="downloadQRCode('${result.dataURL}', 'emergency-profile')">Download QR Code</button>
+        `;
+            }
+        }
+
+        // Chat
+        function sendChatMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            if (!message) return;
+
+            // Add message to UI (simplified - in real app would save to DB)
+            const messagesContainer = document.getElementById('chatMessages');
+            messagesContainer.innerHTML += `
+        <div class="chat-message sent">
+          <div class="chat-message-content">${message}</div>
+        </div>
+      `;
+            input.value = '';
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function handleVoiceMessage(transcript) {
+            document.getElementById('chatInput').value = transcript;
+        }
+
+        // Language change
+        function handleLanguageChange() {
+            const lang = document.getElementById('languageSelector').value;
+            setLanguage(lang);
+        }
+
+        // Sidebar toggle
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('active');
+        }
+
+        // Initialize on load
+        window.addEventListener('load', initDashboard);
+    </script>
+</body>
+
+</html>

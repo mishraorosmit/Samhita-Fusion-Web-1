@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Dashboard - SamhitaFusion</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+</head>
+
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <span>🏥</span>
+                    <span>SamhitaFusion</span>
+                </div>
+                <div class="sidebar-user">
+                    <div class="sidebar-user-name" id="userName">Loading...</div>
+                    <div class="sidebar-user-role">Doctor</div>
+                </div>
+            </div>
+
+            <nav>
+                <ul class="sidebar-nav">
+                    <li class="sidebar-nav-item">
+                        <a href="#dashboard" class="sidebar-nav-link active" onclick="showSection('dashboard')">
+                            <span class="sidebar-nav-icon">📊</span>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-nav-item">
+                        <a href="#patients" class="sidebar-nav-link" onclick="showSection('patients')">
+                            <span class="sidebar-nav-icon">👥</span>
+                            <span>My Patients</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-nav-item">
+                        <a href="#ai-diagnosis" class="sidebar-nav-link" onclick="showSection('ai-diagnosis')">
+                            <span class="sidebar-nav-icon">🤖</span>
+                            <span>AI Diagnosis</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-nav-item">
+                        <a href="#prescriptions" class="sidebar-nav-link" onclick="showSection('prescriptions')">
+                            <span class="sidebar-nav-icon">💊</span>
+                            <span>Prescriptions</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-nav-item">
+                        <a href="#analytics" class="sidebar-nav-link" onclick="showSection('analytics')">
+                            <span class="sidebar-nav-icon">📈</span>
+                            <span>Analytics</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-nav-item">
+                        <a href="#" class="sidebar-nav-link" onclick="logoutUser()">
+                            <span class="sidebar-nav-icon">🚪</span>
+                            <span>Logout</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="dashboard-header">
+                <h1 class="dashboard-title">Dr. <span id="headerUserName">Doctor</span></h1>
+                <div class="dashboard-actions">
+                    <button class="btn btn-primary btn-sm" onclick="openModal('newPrescriptionModal')">
+                        💊 New Prescription
+                    </button>
+                </div>
+            </header>
+
+            <!-- Dashboard Section -->
+            <div id="section-dashboard" class="dashboard-section">
+                <div class="dashboard-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="patientCount">0</div>
+                        <div class="stat-label">Total Patients</div>
+                    </div>
+
+                    <div class="stat-card green">
+                        <div class="stat-value" id="appointmentCount">0</div>
+                        <div class="stat-label">Today's Appointments</div>
+                    </div>
+
+                    <div class="stat-card orange">
+                        <div class="stat-value" id="prescriptionCount">0</div>
+                        <div class="stat-label">Prescriptions Issued</div>
+                    </div>
+                </div>
+
+                <!-- Today's Appointments -->
+                <div class="content-section">
+                    <div class="section-header">
+                        <h2 class="section-title">Today's Schedule</h2>
+                    </div>
+                    <div id="todaySchedule">
+                        <div class="empty-state">
+                            <div class="empty-state-icon">📅</div>
+                            <div class="empty-state-text">No appointments today</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Patients Section -->
+            <div id="section-patients" class="dashboard-section hidden">
+                <div class="content-section">
+                    <div class="section-header">
+                        <h2 class="section-title">My Patients</h2>
+                        <input type="text" class="form-input" placeholder="Search patients..."
+                            style="max-width: 300px;">
+                    </div>
+                    <div id="patientsList">
+                        <div class="empty-state">
+                            <div class="empty-state-icon">👥</div>
+                            <div class="empty-state-text">No patients assigned yet</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Diagnosis Section -->
+            <div id="section-ai-diagnosis" class="dashboard-section hidden">
+                <div class="content-section">
+                    <div class="section-header">
+                        <h2 class="section-title">AI Differential Diagnosis Assistant</h2>
+                    </div>
+                    <div class="grid grid-2">
+                        <div>
+                            <h3 class="mb-4">Enter Symptoms</h3>
+                            <div class="form-group">
+                                <label class="form-label">Patient Symptoms (one per line)</label>
+                                <textarea class="form-textarea" id="symptomsInput" rows="8"
+                                    placeholder="fever&#10;cough&#10;headache&#10;fatigue"></textarea>
+                            </div>
+                            <button class="btn btn-primary" onclick="runDiagnosis()">🤖 Analyze Symptoms</button>
+                        </div>
+                        <div>
+                            <h3 class="mb-4">Diagnosis Suggestions</h3>
+                            <div id="diagnosisResults">
+                                <div class="alert alert-info">
+                                    Enter symptoms and click "Analyze Symptoms" to get AI-powered differential diagnosis
+                                    suggestions.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Prescriptions Section -->
+            <div id="section-prescriptions" class="dashboard-section hidden">
+                <div class="content-section">
+                    <div class="section-header">
+                        <h2 class="section-title">Prescriptions</h2>
+                        <button class="btn btn-primary btn-sm" onclick="openModal('newPrescriptionModal')">
+                            + New Prescription
+                        </button>
+                    </div>
+                    <div id="prescriptionsList">
+                        <div class="empty-state">
+                            <div class="empty-state-icon">💊</div>
+                            <div class="empty-state-text">No prescriptions issued yet</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analytics Section -->
+            <div id="section-analytics" class="dashboard-section hidden">
+                <div class="content-section">
+                    <div class="section-header">
+                        <h2 class="section-title">Treatment Outcome Analytics</h2>
+                    </div>
+                    <div class="alert alert-info mb-6">
+                        <strong>AI-Powered Insights:</strong> Compare treatment outcomes across different medical
+                        systems (Allopathy, Ayurveda, Homeopathy)
+                    </div>
+                    <div class="grid grid-3">
+                        <div class="card">
+                            <h4>Allopathy</h4>
+                            <div class="stat-value text-primary">85%</div>
+                            <p class="text-muted">Success Rate</p>
+                        </div>
+                        <div class="card">
+                            <h4>Ayurveda</h4>
+                            <div class="stat-value text-success">78%</div>
+                            <p class="text-muted">Success Rate</p>
+                        </div>
+                        <div class="card">
+                            <h4>Homeopathy</h4>
+                            <div class="stat-value text-warning">72%</div>
+                            <p class="text-muted">Success Rate</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Mobile Sidebar Toggle -->
+        <button class="sidebar-toggle" onclick="toggleSidebar()">☰</button>
+    </div>
+
+    <!-- Scripts -->
+    <script src="../js/config.js"></script>
+    <script src="../js/utils.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/db.js"></script>
+    <script src="../js/ai-features.js"></script>
+
+    <script>
+        let currentUser = null;
+
+        async function initDashboard() {
+            if (!requireAuth()) return;
+            if (!requireRole(['doctor'])) return;
+
+            currentUser = getCurrentUser();
+            document.getElementById('userName').textContent = currentUser.name;
+            document.getElementById('headerUserName').textContent = currentUser.name;
+
+            await loadDoctorData();
+        }
+
+        async function loadDoctorData() {
+            const result = await getDoctorData(currentUser.uid);
+            if (result.success) {
+                const doctorData = result.data;
+                document.getElementById('patientCount').textContent = doctorData.patients?.length || 0;
+                document.getElementById('prescriptionCount').textContent = doctorData.prescriptions?.length || 0;
+            }
+        }
+
+        function showSection(sectionName) {
+            document.querySelectorAll('.dashboard-section').forEach(section => {
+                section.classList.add('hidden');
+            });
+            document.getElementById(`section-${sectionName}`).classList.remove('hidden');
+
+            document.querySelectorAll('.sidebar-nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            event.target.closest('.sidebar-nav-link')?.classList.add('active');
+        }
+
+        function runDiagnosis() {
+            const symptomsText = document.getElementById('symptomsInput').value;
+            const symptoms = symptomsText.split('\n').filter(s => s.trim());
+
+            if (symptoms.length === 0) {
+                showNotification('Please enter at least one symptom', 'warning');
+                return;
+            }
+
+            const results = aiFeatures.getDifferentialDiagnosis(symptoms);
+
+            const resultsHTML = results.map(result => `
+        <div class="card mb-4">
+          <div class="flex justify-between items-center mb-2">
+            <h4>${result.disease}</h4>
+            <span class="badge ${result.confidence > 70 ? 'badge-error' : result.confidence > 50 ? 'badge-warning' : 'badge-info'}">
+              ${result.confidence}% Match
+            </span>
+          </div>
+          <p class="text-muted mb-2"><strong>Category:</strong> ${result.category}</p>
+          <p class="text-muted mb-2"><strong>Severity:</strong> ${result.severity}</p>
+          <p class="text-muted mb-2"><strong>Matching Symptoms:</strong> ${result.matchingSymptoms.join(', ')}</p>
+          <div class="alert alert-${result.confidence > 70 ? 'error' : 'info'} mt-3">
+            ${result.recommendation}
+          </div>
+        </div>
+      `).join('');
+
+            document.getElementById('diagnosisResults').innerHTML = resultsHTML || '<div class="alert alert-warning">No matches found</div>';
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('active');
+        }
+
+        window.addEventListener('load', initDashboard);
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - SamhitaFusion</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/auth.css">
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+</head>
+
+<body>
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <div class="auth-logo">🏥</div>
+                <h1 class="auth-title">Create Account</h1>
+                <p class="auth-subtitle">Join SamhitaFusion healthcare platform</p>
+            </div>
+
+            <form class="auth-form" id="registerForm">
+                <!-- Role Selection -->
+                <div class="form-group">
+                    <label class="form-label">Select Your Role</label>
+                    <div class="role-selector">
+                        <div class="role-option">
+                            <input type="radio" id="rolePatient" name="role" value="patient" checked>
+                            <label for="rolePatient" class="role-label">
+                                <div class="role-icon">👤</div>
+                                <div class="role-name">Patient</div>
+                            </label>
+                        </div>
+
+                        <div class="role-option">
+                            <input type="radio" id="roleDoctor" name="role" value="doctor">
+                            <label for="roleDoctor" class="role-label">
+                                <div class="role-icon">👨‍⚕️</div>
+                                <div class="role-name">Doctor</div>
+                            </label>
+                        </div>
+
+                        <div class="role-option">
+                            <input type="radio" id="roleResearcher" name="role" value="researcher">
+                            <label for="roleResearcher" class="role-label">
+                                <div class="role-icon">🔬</div>
+                                <div class="role-name">Researcher</div>
+                            </label>
+                        </div>
+
+                        <div class="role-option">
+                            <input type="radio" id="roleAdmin" name="role" value="admin">
+                            <label for="roleAdmin" class="role-label">
+                                <div class="role-icon">🏥</div>
+                                <div class="role-name">Admin</div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Basic Information -->
+                <div class="form-group">
+                    <label for="name" class="form-label">Full Name</label>
+                    <input type="text" id="name" class="form-input" placeholder="John Doe" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="email" class="form-label">Email Address</label>
+                    <input type="email" id="email" class="form-input" placeholder="your.email@example.com" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="contact" class="form-label">Contact Number</label>
+                    <input type="tel" id="contact" class="form-input" placeholder="+91 98765 43210">
+                </div>
+
+                <div class="form-group">
+                    <label for="password" class="form-label">Password</label>
+                    <div class="form-group-with-icon">
+                        <input type="password" id="password" class="form-input" placeholder="At least 8 characters"
+                            required>
+                        <button type="button" class="password-toggle" onclick="togglePassword('password')">
+                            👁️
+                        </button>
+                    </div>
+                    <p class="form-help">Use at least 8 characters with uppercase, lowercase, and numbers</p>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirmPassword" class="form-label">Confirm Password</label>
+                    <div class="form-group-with-icon">
+                        <input type="password" id="confirmPassword" class="form-input" placeholder="Re-enter password"
+                            required>
+                        <button type="button" class="password-toggle" onclick="togglePassword('confirmPassword')">
+                            👁️
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Role-specific fields (shown dynamically) -->
+                <div id="doctorFields" class="hidden">
+                    <div class="form-group">
+                        <label for="specialization" class="form-label">Specialization</label>
+                        <select id="specialization" class="form-select">
+                            <option value="">Select specialization</option>
+                            <option value="General Physician">General Physician</option>
+                            <option value="Cardiologist">Cardiologist</option>
+                            <option value="Dermatologist">Dermatologist</option>
+                            <option value="Pediatrician">Pediatrician</option>
+                            <option value="Orthopedic">Orthopedic</option>
+                            <option value="Neurologist">Neurologist</option>
+                            <option value="Psychiatrist">Psychiatrist</option>
+                            <option value="Ayurveda">Ayurveda Practitioner</option>
+                            <option value="Homeopathy">Homeopathy Practitioner</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="licenseNumber" class="form-label">License Number</label>
+                        <input type="text" id="licenseNumber" class="form-input" placeholder="Medical license number">
+                    </div>
+                </div>
+
+                <div id="researcherFields" class="hidden">
+                    <div class="form-group">
+                        <label for="institution" class="form-label">Institution</label>
+                        <input type="text" id="institution" class="form-input"
+                            placeholder="University or research institute">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="researchArea" class="form-label">Research Area</label>
+                        <input type="text" id="researchArea" class="form-input"
+                            placeholder="e.g., Comparative Medicine, Epidemiology">
+                    </div>
+                </div>
+
+                <div id="adminFields" class="hidden">
+                    <div class="form-group">
+                        <label for="hospitalId" class="form-label">Hospital/Organization ID</label>
+                        <input type="text" id="hospitalId" class="form-input" placeholder="Organization identifier">
+                    </div>
+                </div>
+
+                <!-- Terms and Conditions -->
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="terms" required>
+                        <span>I agree to the <a href="#" class="text-primary">Terms & Conditions</a> and <a href="#"
+                                class="text-primary">Privacy Policy</a></span>
+                    </label>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                    Create Account
+                </button>
+            </form>
+
+            <div class="auth-divider">
+                <span>OR</span>
+            </div>
+
+            <div class="social-login">
+                <button class="btn btn-google" onclick="handleGoogleSignIn()">
+                    <svg width="20" height="20" viewBox="0 0 20 20">
+                        <path fill="#4285F4"
+                            d="M19.6 10.23c0-.82-.1-1.42-.25-2.05H10v3.72h5.5c-.15.96-.74 2.31-2.04 3.22v2.45h3.16c1.89-1.73 2.98-4.3 2.98-7.34z" />
+                        <path fill="#34A853"
+                            d="M13.46 15.13c-.83.59-1.96 1-3.46 1-2.64 0-4.88-1.74-5.68-4.15H1.07v2.52C2.72 17.75 6.09 20 10 20c2.7 0 4.96-.89 6.62-2.42l-3.16-2.45z" />
+                        <path fill="#FBBC05"
+                            d="M3.99 10c0-.69.12-1.35.32-1.97V5.51H1.07A9.973 9.973 0 000 10c0 1.61.39 3.14 1.07 4.49l3.24-2.52c-.2-.62-.32-1.28-.32-1.97z" />
+                        <path fill="#EA4335"
+                            d="M10 3.88c1.88 0 3.13.81 3.85 1.48l2.84-2.76C14.96.99 12.7 0 10 0 6.09 0 2.72 2.25 1.07 5.51l3.24 2.52C5.12 5.62 7.36 3.88 10 3.88z" />
+                    </svg>
+                    Continue with Google
+                </button>
+            </div>
+
+            <div class="auth-footer">
+                <p>Already have an account? <a href="login.html">Login here</a></p>
+                <p class="mt-2"><a href="../index.html">← Back to Home</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="../js/config.js"></script>
+    <script src="../js/utils.js"></script>
+    <script src="../js/auth.js"></script>
+
+    <script>
+        // Toggle password visibility
+        function togglePassword(fieldId) {
+            const passwordInput = document.getElementById(fieldId);
+            const type = passwordInput.type === 'password' ? 'text' : 'password';
+            passwordInput.type = type;
+        }
+
+        // Show/hide role-specific fields
+        document.querySelectorAll('input[name="role"]').forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                // Hide all role-specific fields
+                document.getElementById('doctorFields').classList.add('hidden');
+                document.getElementById('researcherFields').classList.add('hidden');
+                document.getElementById('adminFields').classList.add('hidden');
+
+                // Show relevant fields
+                if (e.target.value === 'doctor') {
+                    document.getElementById('doctorFields').classList.remove('hidden');
+                } else if (e.target.value === 'researcher') {
+                    document.getElementById('researcherFields').classList.remove('hidden');
+                } else if (e.target.value === 'admin') {
+                    document.getElementById('adminFields').classList.remove('hidden');
+                }
+            });
+        });
+
+        // Handle registration form submission
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            // Validate password match
+            if (password !== confirmPassword) {
+                showNotification('Passwords do not match', 'error');
+                return;
+            }
+
+            // Validate password strength
+            if (!validatePassword(password)) {
+                showNotification('Password must be at least 8 characters with uppercase, lowercase, and numbers', 'error');
+                return;
+            }
+
+            // Get selected role
+            const role = document.querySelector('input[name="role"]:checked').value;
+
+            // Prepare user data
+            const userData = {
+                name: document.getElementById('name').value,
+                email: document.getElementById('email').value,
+                contact: document.getElementById('contact').value,
+                password: password,
+                role: role
+            };
+
+            // Add role-specific data
+            if (role === 'doctor') {
+                userData.specialization = document.getElementById('specialization').value;
+                userData.licenseNumber = document.getElementById('licenseNumber').value;
+            } else if (role === 'researcher') {
+                userData.institution = document.getElementById('institution').value;
+                userData.researchArea = document.getElementById('researchArea').value;
+            } else if (role === 'admin') {
+                userData.hospitalId = document.getElementById('hospitalId').value;
+            }
+
+            // Disable submit button
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Creating account...';
+
+            // Attempt registration
+            const result = await registerUser(userData);
+
+            if (!result.success) {
+                // Re-enable submit button
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Create Account';
+            }
+        });
+
+        // Handle Google Sign-In
+        async function handleGoogleSignIn() {
+            await signInWithGoogle();
+        }
+
+        // Check if coming from Google Sign-In
+        window.addEventListener('load', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('google') === 'true') {
+                const googleUser = localStorage.getItem('googleUser');
+                if (googleUser) {
+                    const user = JSON.parse(googleUser);
+                    document.getElementById('name').value = user.name || '';
+                    document.getElementById('email').value = user.email || '';
+                    document.getElementById('email').readOnly = true;
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>

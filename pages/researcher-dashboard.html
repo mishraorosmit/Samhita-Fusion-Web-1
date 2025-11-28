@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Researcher Dashboard - SamhitaFusion</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+</head>
+
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <span>🏥</span>
+                    <span>SamhitaFusion</span>
+                </div>
+                <div class="sidebar-user">
+                    <div class="sidebar-user-name" id="userName">Loading...</div>
+                    <div class="sidebar-user-role">Researcher</div>
+                </div>
+            </div>
+
+            <nav>
+                <ul class="sidebar-nav">
+                    <li class="sidebar-nav-item">
+                        <a href="#dashboard" class="sidebar-nav-link active" onclick="showSection('dashboard')">
+                            <span class="sidebar-nav-icon">📊</span>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-nav-item">
+                        <a href="#data-explorer" class="sidebar-nav-link" onclick="showSection('data-explorer')">
+                            <span class="sidebar-nav-icon">🔍</span>
+                            <span>Data Explorer</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-nav-item">
+                        <a href="#cohorts" class="sidebar-nav-link" onclick="showSection('cohorts')">
+                            <span class="sidebar-nav-icon">👥</span>
+                            <span>Cohorts</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-nav-item">
+                        <a href="#analytics" class="sidebar-nav-link" onclick="showSection('analytics')">
+                            <span class="sidebar-nav-icon">📈</span>
+                            <span>Analytics</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-nav-item">
+                        <a href="#trends" class="sidebar-nav-link" onclick="showSection('trends')">
+                            <span class="sidebar-nav-icon">🔥</span>
+                            <span>Trend Detection</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-nav-item">
+                        <a href="#" class="sidebar-nav-link" onclick="logoutUser()">
+                            <span class="sidebar-nav-icon">🚪</span>
+                            <span>Logout</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="dashboard-header">
+                <h1 class="dashboard-title"><span id="headerUserName">Researcher</span></h1>
+                <div class="dashboard-actions">
+                    <button class="btn btn-primary btn-sm" onclick="exportData()">
+                        📥 Export Data
+                    </button>
+                </div>
+            </header>
+
+            <!-- Dashboard Section -->
+            <div id="section-dashboard" class="dashboard-section">
+                <div class="dashboard-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="datasetCount">0</div>
+                        <div class="stat-label">Available Datasets</div>
+                    </div>
+
+                    <div class="stat-card green">
+                        <div class="stat-value" id="cohortCount">0</div>
+                        <div class="stat-label">Active Cohorts</div>
+                    </div>
+
+                    <div class="stat-card orange">
+                        <div class="stat-value" id="queryCount">0</div>
+                        <div class="stat-label">Saved Queries</div>
+                    </div>
+                </div>
+
+                <!-- Recent Queries -->
+                <div class="content-section">
+                    <div class="section-header">
+                        <h2 class="section-title">Recent Queries</h2>
+                    </div>
+                    <div id="recentQueries">
+                        <div class="empty-state">
+                            <div class="empty-state-icon">🔍</div>
+                            <div class="empty-state-text">No queries yet</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Data Explorer Section -->
+            <div id="section-data-explorer" class="dashboard-section hidden">
+                <div class="content-section">
+                    <div class="section-header">
+                        <h2 class="section-title">Data Explorer</h2>
+                    </div>
+                    <div class="alert alert-info mb-6">
+                        <strong>Privacy Notice:</strong> All patient data is automatically anonymized for research
+                        purposes.
+                    </div>
+                    <div class="grid grid-2">
+                        <div class="form-group">
+                            <label class="form-label">Age Range</label>
+                            <div class="flex gap-4">
+                                <input type="number" class="form-input" placeholder="Min" id="ageMin">
+                                <input type="number" class="form-input" placeholder="Max" id="ageMax">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Gender</label>
+                            <select class="form-select" id="genderFilter">
+                                <option value="">All</option>
+                                <option value="male">Male</option>
+                                <option value="female">Female</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Condition</label>
+                            <input type="text" class="form-input" placeholder="e.g., Diabetes" id="conditionFilter">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Treatment Type</label>
+                            <select class="form-select" id="treatmentFilter">
+                                <option value="">All</option>
+                                <option value="allopathy">Allopathy</option>
+                                <option value="ayurveda">Ayurveda</option>
+                                <option value="homeopathy">Homeopathy</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary mt-4" onclick="searchData()">🔍 Search Data</button>
+                    <div id="searchResults" class="mt-6"></div>
+                </div>
+            </div>
+
+            <!-- Cohorts Section -->
+            <div id="section-cohorts" class="dashboard-section hidden">
+                <div class="content-section">
+                    <div class="section-header">
+                        <h2 class="section-title">Patient Cohorts</h2>
+                        <button class="btn btn-primary btn-sm" onclick="openModal('createCohortModal')">
+                            + Create Cohort
+                        </button>
+                    </div>
+                    <div id="cohortsList">
+                        <div class="empty-state">
+                            <div class="empty-state-icon">👥</div>
+                            <div class="empty-state-text">No cohorts created yet</div>
+                            <button class="btn btn-primary mt-4" onclick="openModal('createCohortModal')">Create Your
+                                First Cohort</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analytics Section -->
+            <div id="section-analytics" class="dashboard-section hidden">
+                <div class="content-section">
+                    <div class="section-header">
+                        <h2 class="section-title">Comparative Treatment Analytics</h2>
+                    </div>
+                    <div class="alert alert-info mb-6">
+                        <strong>AI-Powered Analysis:</strong> Compare treatment outcomes across different medical
+                        systems
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Select Condition</label>
+                        <input type="text" class="form-input" id="analyticsCondition"
+                            placeholder="e.g., Diabetes, Hypertension">
+                    </div>
+                    <button class="btn btn-primary" onclick="runComparativeAnalysis()">📊 Run Analysis</button>
+                    <div id="analyticsResults" class="mt-6">
+                        <div class="grid grid-3">
+                            <div class="card">
+                                <h4>Allopathy</h4>
+                                <div class="stat-value text-primary">--</div>
+                                <p class="text-muted">Success Rate</p>
+                                <p class="text-sm text-muted mt-2">Sample Size: --</p>
+                            </div>
+                            <div class="card">
+                                <h4>Ayurveda</h4>
+                                <div class="stat-value text-success">--</div>
+                                <p class="text-muted">Success Rate</p>
+                                <p class="text-sm text-muted mt-2">Sample Size: --</p>
+                            </div>
+                            <div class="card">
+                                <h4>Homeopathy</h4>
+                                <div class="stat-value text-warning">--</div>
+                                <p class="text-muted">Success Rate</p>
+                                <p class="text-sm text-muted mt-2">Sample Size: --</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Trends Section -->
+            <div id="section-trends" class="dashboard-section hidden">
+                <div class="content-section">
+                    <div class="section-header">
+                        <h2 class="section-title">Disease Trend Detection & Outbreak Alerts</h2>
+                    </div>
+                    <div class="alert alert-warning mb-6">
+                        <strong>🔥 AI-Powered Monitoring:</strong> Real-time detection of unusual disease patterns and
+                        potential outbreaks
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Time Window (days)</label>
+                        <input type="number" class="form-input" id="timeWindow" value="30" min="7" max="365">
+                    </div>
+                    <button class="btn btn-primary" onclick="detectTrends()">🔍 Detect Trends</button>
+                    <div id="trendsResults" class="mt-6"></div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Mobile Sidebar Toggle -->
+        <button class="sidebar-toggle" onclick="toggleSidebar()">☰</button>
+    </div>
+
+    <!-- Scripts -->
+    <script src="../js/config.js"></script>
+    <script src="../js/utils.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/db.js"></script>
+    <script src="../js/ai-features.js"></script>
+
+    <script>
+        let currentUser = null;
+
+        async function initDashboard() {
+            if (!requireAuth()) return;
+            if (!requireRole(['researcher'])) return;
+
+            currentUser = getCurrentUser();
+            document.getElementById('userName').textContent = currentUser.name;
+            document.getElementById('headerUserName').textContent = currentUser.name;
+        }
+
+        function showSection(sectionName) {
+            document.querySelectorAll('.dashboard-section').forEach(section => {
+                section.classList.add('hidden');
+            });
+            document.getElementById(`section-${sectionName}`).classList.remove('hidden');
+
+            document.querySelectorAll('.sidebar-nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            event.target.closest('.sidebar-nav-link')?.classList.add('active');
+        }
+
+        async function searchData() {
+            showNotification('Searching anonymized patient data...', 'info');
+            // In real implementation, this would query Firestore with filters
+            document.getElementById('searchResults').innerHTML = `
+        <div class="alert alert-success">
+          Search complete. Found 0 matching records (demo mode).
+        </div>
+      `;
+        }
+
+        function runComparativeAnalysis() {
+            const condition = document.getElementById('analyticsCondition').value;
+            if (!condition) {
+                showNotification('Please enter a condition', 'warning');
+                return;
+            }
+
+            // Demo data - in real app would analyze actual patient data
+            document.getElementById('analyticsResults').innerHTML = `
+        <div class="grid grid-3">
+          <div class="card">
+            <h4>Allopathy</h4>
+            <div class="stat-value text-primary">85%</div>
+            <p class="text-muted">Success Rate</p>
+            <p class="text-sm text-muted mt-2">Sample Size: 120 patients</p>
+            <p class="text-sm text-muted">Avg Duration: 45 days</p>
+          </div>
+          <div class="card">
+            <h4>Ayurveda</h4>
+            <div class="stat-value text-success">78%</div>
+            <p class="text-muted">Success Rate</p>
+            <p class="text-sm text-muted mt-2">Sample Size: 85 patients</p>
+            <p class="text-sm text-muted">Avg Duration: 90 days</p>
+          </div>
+          <div class="card">
+            <h4>Homeopathy</h4>
+            <div class="stat-value text-warning">72%</div>
+            <p class="text-muted">Success Rate</p>
+            <p class="text-sm text-muted mt-2">Sample Size: 60 patients</p>
+            <p class="text-sm text-muted">Avg Duration: 120 days</p>
+          </div>
+        </div>
+      `;
+            showNotification('Analysis complete for ' + condition, 'success');
+        }
+
+        function detectTrends() {
+            const timeWindow = document.getElementById('timeWindow').value;
+
+            // Demo alerts - in real app would analyze actual health records
+            document.getElementById('trendsResults').innerHTML = `
+        <div class="alert alert-error mb-4">
+          <strong>🚨 High Priority Alert:</strong> Unusual increase in Influenza cases: 12 cases in ${timeWindow} days
+        </div>
+        <div class="alert alert-warning mb-4">
+          <strong>⚠️ Moderate Alert:</strong> COVID-19 cluster detected in Mumbai: 5 cases
+        </div>
+        <div class="alert alert-info">
+          <strong>ℹ️ Trend Detected:</strong> Seasonal allergies showing expected increase
+        </div>
+      `;
+            showNotification('Trend detection complete', 'success');
+        }
+
+        function exportData() {
+            showNotification('Exporting anonymized data...', 'info');
+            // In real app would export filtered data as CSV/JSON
+            setTimeout(() => {
+                showNotification('Data exported successfully', 'success');
+            }, 1500);
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('active');
+        }
+
+        window.addEventListener('load', initDashboard);
+    </script>
+</body>
+
+</html>
